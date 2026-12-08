@@ -4,8 +4,7 @@ import "./globals.css";
 import { siteMeta } from "@/content/bio";
 import GridBackground from "@/components/GridBackground";
 import CommandPalette from "@/components/CommandPalette";
-import ChatWidget from "@/components/ChatWidget";
-import { themeInitScript } from "@/lib/theme";
+import { DEFAULT_THEME, themeInitScript } from "@/lib/theme";
 
 // Space Grotesk / Inter are variable; Plex Mono needs explicit weights.
 const display = Space_Grotesk({
@@ -46,12 +45,10 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    // `data-theme` is the server's best guess; the script below corrects it
-    // during parse. suppressHydrationWarning covers exactly that overwrite —
-    // it applies only to this element's own attributes, not the tree beneath.
+    // The inline script restores a saved light theme before the first paint.
     <html
       lang="en"
-      data-theme="light"
+      data-theme={DEFAULT_THEME}
       suppressHydrationWarning
       className={`${display.variable} ${body.variable} ${mono.variable}`}
     >
@@ -61,9 +58,6 @@ export default function RootLayout({
       <body className="min-h-screen antialiased">
         <GridBackground />
         {children}
-        {/* Both are page-agnostic: the assistant answers from the whole site, so
-            it stays reachable from a case-study page too. */}
-        <ChatWidget />
         <CommandPalette />
       </body>
     </html>

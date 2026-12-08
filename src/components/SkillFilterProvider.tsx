@@ -38,13 +38,11 @@ interface SkillFilterValue {
   filter(list: readonly Project[]): Project[];
   /** Matches across the whole site, for counts. */
   matchCount: number;
-  /** Real (non-placeholder) projects, for "N of M". */
+  /** Total projects, for "N of M". */
   totalCount: number;
 }
 
 const SkillFilterContext = createContext<SkillFilterValue | null>(null);
-
-const REAL_PROJECTS = projects.filter((p) => !p.placeholder);
 
 /** Query keys. `?skills=PyTorch,ROS&match=any` — a filter view is a shareable URL. */
 const SKILLS_PARAM = "skills";
@@ -137,7 +135,7 @@ export default function SkillFilterProvider({
   );
 
   const value = useMemo<SkillFilterValue>(() => {
-    const matchCount = filterProjects(REAL_PROJECTS, selected, mode).length;
+    const matchCount = filterProjects(projects, selected, mode).length;
 
     return {
       selected,
@@ -149,7 +147,7 @@ export default function SkillFilterProvider({
       setMode,
       filter: (list) => filterProjects(list, selected, mode),
       matchCount,
-      totalCount: REAL_PROJECTS.length,
+      totalCount: projects.length,
     };
   }, [selected, mode, toggle, clear, setMode]);
 

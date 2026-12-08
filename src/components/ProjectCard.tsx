@@ -16,22 +16,6 @@ import LinkKindIcon from "@/components/LinkKindIcon";
  * the layout with it.
  */
 export default function ProjectCard({ project }: { project: Project }) {
-  if (project.placeholder) {
-    return (
-      <motion.div
-        variants={riseIn}
-        className="flex min-h-[220px] flex-col justify-center rounded-[3px] border border-dashed border-ink/20 p-6"
-      >
-        <p className="font-mono text-[11px] tracking-[0.18em] text-graphite/70 uppercase">
-          Slot reserved
-        </p>
-        <p className="mt-3 text-sm leading-relaxed text-graphite">
-          {project.hook}
-        </p>
-      </motion.div>
-    );
-  }
-
   return (
     <motion.article
       variants={riseIn}

@@ -1,27 +1,13 @@
 "use client";
 
-import { useEffect } from "react";
-import { toggleTheme, watchSystemTheme } from "@/lib/theme";
+import { toggleTheme } from "@/lib/theme";
 
-/**
- * Light/dark switch, styled to match the mobile menu button so the two sit
- * together in the bar without competing.
- *
- * Deliberately stateless: it writes `data-theme` to <html> and lets CSS decide
- * which glyph and label are visible (see the `.theme-icon-*` rules in
- * globals.css). Holding the theme in useState would mean the server renders
- * "light" while the inline script has already made the page dark — a hydration
- * mismatch and a visible icon flip on every cold load.
- */
-export default function ThemeToggle({ className = "" }: { className?: string }) {
-  // Keep following the OS until the visitor picks a side themselves.
-  useEffect(() => watchSystemTheme(), []);
-
+export default function ThemeToggle() {
   return (
     <button
       type="button"
       onClick={toggleTheme}
-      className={`flex h-9 w-9 items-center justify-center rounded-[3px] border border-ink/20 text-ink transition-colors hover:border-ink/45 ${className}`}
+      className="flex h-9 w-9 items-center justify-center rounded-[3px] border border-ink/20 text-ink transition-colors hover:border-ink/45"
     >
       {/* Shown while light — clicking goes dark. */}
       <svg

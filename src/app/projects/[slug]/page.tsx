@@ -12,7 +12,7 @@ import Footer from "@/components/Footer";
 type Params = Promise<{ slug: string }>;
 
 export function generateStaticParams() {
-  return projects.filter((p) => !p.placeholder).map((p) => ({ slug: p.slug }));
+  return projects.map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({
@@ -38,7 +38,7 @@ export default async function ProjectPage({ params }: { params: Params }) {
 
   const category = categoryMeta(project.category);
   const siblings = projects.filter(
-    (p) => !p.placeholder && p.category === project.category && p.slug !== slug,
+    (p) => p.category === project.category && p.slug !== slug,
   );
 
   const sections = [

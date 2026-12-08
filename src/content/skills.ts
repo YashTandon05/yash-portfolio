@@ -21,14 +21,14 @@ import { projects, type Project } from "./projects";
  * chips reads as padding. The moment a project's `stack` names one, it graduates
  * to a real chip automatically and the entry here becomes redundant.
  */
-export const extraSkills: string[] = ["Git", "TODO: cloud", "TODO: database"];
+const extraSkills = ["Git"];
 
 /**
  * Lowercased stack-chip spelling → canonical skill name, for when a card wants to
  * say one thing and the skill list another. Without an entry here, "torch" and
  * "PyTorch" would be two chips for one skill.
  */
-export const SKILL_ALIASES: Record<string, string> = {
+const SKILL_ALIASES: Record<string, string> = {
   torch: "PyTorch",
   pytorch: "PyTorch",
   ts: "TypeScript",
@@ -54,18 +54,14 @@ export interface SkillFacet {
   unbacked: boolean;
 }
 
-/**
- * `null` for anything that isn't a real skill yet — placeholder stack entries read
- * "TODO: detector", and a chip labelled TODO is worse than no chip at all.
- */
 function canonical(raw: string): string | null {
   const trimmed = raw.trim();
-  if (!trimmed || /^todo\b/i.test(trimmed)) return null;
+  if (!trimmed) return null;
   return SKILL_ALIASES[trimmed.toLowerCase()] ?? trimmed;
 }
 
 /** The canonical skills one project claims, deduped. */
-export function projectSkills(project: Project): string[] {
+function projectSkills(project: Project): string[] {
   const seen = new Set<string>();
   for (const entry of project.stack) {
     const name = canonical(entry);
@@ -85,7 +81,6 @@ export const skillFacets: SkillFacet[] = (() => {
   const counts = new Map<string, number>();
 
   for (const project of projects) {
-    if (project.placeholder) continue;
     for (const name of projectSkills(project)) {
       counts.set(name, (counts.get(name) ?? 0) + 1);
     }
@@ -113,13 +108,12 @@ export const selectableSkills: ReadonlySet<string> = new Set(
   skillFacets.filter((f) => !f.unbacked).map((f) => f.name),
 );
 
-export function matchesSkills(
+function matchesSkills(
   project: Project,
   selected: readonly string[],
   mode: MatchMode,
 ): boolean {
   if (selected.length === 0) return true;
-  if (project.placeholder) return false;
 
   const owned = new Set(projectSkills(project));
   return mode === "all"
@@ -127,11 +121,6 @@ export function matchesSkills(
     : selected.some((skill) => owned.has(skill));
 }
 
-/**
- * Filter a list against a selection. Returns the input untouched when nothing is
- * selected, so callers can use it unconditionally and placeholders keep showing
- * in the unfiltered view.
- */
 export function filterProjects(
   list: readonly Project[],
   selected: readonly string[],

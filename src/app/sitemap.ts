@@ -11,12 +11,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   return [
     { url: siteMeta.url, lastModified, priority: 1 },
-    ...projects
-      .filter((p) => !p.placeholder)
-      .map((p) => ({
-        url: `${siteMeta.url}/projects/${p.slug}`,
-        lastModified,
-        priority: 0.7,
-      })),
+    ...projects.map((p) => ({
+      url: `${siteMeta.url}/projects/${p.slug}`,
+      lastModified,
+      priority: 0.7,
+    })),
   ];
 }

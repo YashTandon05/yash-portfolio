@@ -8,19 +8,13 @@
  * as normal utilities (bg-paper, text-ink, border-grid, text-marker, ...).
  */
 @theme {
-  --color-paper: #fafaf9; /* background */
-  --color-ink: #1c1e21; /* primary text / linework */
-  --color-grid: #c9d6e3; /* faint graph-paper ruling */
-  --color-marker: #ff5a36; /* single accent — CTAs, active states, hover strokes */
-  --color-graphite: #6b7280; /* secondary text, captions, timestamps */
-
-  /* Card surface: a shade brighter than the paper so cards read as taped-on. */
-  --color-card: #ffffff;
-
-  /* Modal scrim. Deliberately its own token rather than `bg-ink/25`: a scrim has
-     to *darken* the page in both themes, and ink inverts — under dark mode it
-     would become a milky white veil over the content it's supposed to recede. */
-  --color-scrim: rgb(28 30 33 / 0.25);
+  --color-paper: #14161a;
+  --color-ink: #e9e7e4;
+  --color-grid: #26323f;
+  --color-marker: #ff6b4a;
+  --color-graphite: #98a1ac;
+  --color-card: #1c2027;
+  --color-scrim: rgb(0 0 0 / 0.65);
 }
 
 /* `inline` so the font utilities resolve to the next/font variables set on <html>. */
@@ -30,47 +24,19 @@
   --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
-/*
- * Dark mode — "the whiteboard after hours". Because every surface in the app
- * paints from the tokens above, the whole theme is a token swap: there is not a
- * single `dark:` variant in any component, and anything added later inherits
- * dark mode for free as long as it uses the tokens.
- *
- * `:root[data-theme=...]` rather than a bare `[data-theme=...]`: Tailwind emits
- * the @theme tokens onto `:root`, which has *identical* specificity to a lone
- * attribute selector. Qualifying with the element is what guarantees these win
- * no matter where Tailwind's output lands in the cascade.
- *
- * `color-scheme` is set here rather than via the `viewport` export in layout.tsx
- * because that export is static per-route — it can't follow a runtime toggle.
- * It gets the scrollbars, form controls, and canvas to match the theme.
- */
 :root[data-theme="light"] {
   color-scheme: light;
-}
-
-:root[data-theme="dark"] {
-  color-scheme: dark;
-
-  --color-paper: #14161a; /* background — near-black, faintly blue */
-  --color-ink: #e9e7e4; /* primary text, kept warm to mirror the paper */
-  /* Ruling. Picked by matching the light theme's paper→grid lightness gap
-     (ΔL* ≈ 13) rather than by eye — a mid-blue that looks "subtle" against
-     white reads as a hard lattice against near-black. */
-  --color-grid: #26323f;
-  --color-marker: #ff6b4a; /* nudged lighter — #ff5a36 muddies against black */
-  --color-graphite: #98a1ac;
-
-  /* Cards still read as taped *onto* the surface, so they lift rather than
-     recess — the inverse of the light theme's white-on-off-white. */
-  --color-card: #1c2027;
-
-  /* Leans on pure black and goes heavier: there is far less headroom to dim a
-     near-black page than a white one. */
-  --color-scrim: rgb(0 0 0 / 0.65);
+  --color-paper: #fafaf9;
+  --color-ink: #1c1e21;
+  --color-grid: #c9d6e3;
+  --color-marker: #ff5a36;
+  --color-graphite: #6b7280;
+  --color-card: #ffffff;
+  --color-scrim: rgb(28 30 33 / 0.25);
 }
 
 html {
+  color-scheme: dark;
   scroll-behavior: smooth;
   /* Sticky navbar height + breathing room, so anchor jumps don't tuck headings
      under the bar. */
@@ -122,6 +88,21 @@ body {
    between two sections is the sum of their adjacent padding). */
 .section-rhythm {
   padding-block: 2.5rem;
+}
+
+.about-education {
+  background-color: color-mix(in srgb, var(--color-card) 75%, var(--color-grid));
+  background-image:
+    radial-gradient(circle at calc(100% - 3.75rem) calc(100% - 3.75rem), var(--color-marker) 0 2px, transparent 3px),
+    repeating-radial-gradient(circle at calc(100% - 3.75rem) calc(100% - 3.75rem), color-mix(in srgb, var(--color-ink) 12%, transparent) 0 1px, transparent 1px 1.25rem);
+  background-position: right bottom;
+  background-repeat: no-repeat;
+  background-size: 8rem 8rem;
+}
+
+:root[data-theme="light"] .about-wordmark-white,
+:root[data-theme="dark"] .about-wordmark-blue-gold {
+  display: none;
 }
 
 @media (min-width: 768px) {

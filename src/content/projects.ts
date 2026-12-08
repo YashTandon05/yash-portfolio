@@ -1,13 +1,3 @@
-/**
- * Project content. Everything the UI renders comes from this file — swapping in
- * real copy means editing here only, no component changes.
- *
- * PLACEHOLDER STATUS: titles and categories are real (carried over from the
- * previous build); every `hook`, `description`, `metric`, and link href marked
- * TODO still needs your words. Entries with `placeholder: true` render as an
- * obviously-empty dashed slot so nothing fake ships by accident.
- */
-
 export type Category = "ai-ml" | "robotics" | "swe";
 
 export interface ProjectLink {
@@ -94,7 +84,7 @@ export interface Project {
   /** 2–3 sentences, used on the case-study page. */
   description: string;
   /**
-   * Mono chips — and the source of truth for the Skills section. Every non-TODO
+   * Mono chips — and the source of truth for the Skills section. Each
    * entry becomes a selectable skill chip, so spell names the conventional way
    * ("PyTorch", not "torch") or add an alias in content/skills.ts.
    */
@@ -124,8 +114,6 @@ export interface Project {
   problem?: string;
   approach?: string;
   result?: string;
-  /** Renders an empty "slot reserved" card instead of real content. */
-  placeholder?: boolean;
 }
 
 export interface CategoryMeta {
@@ -356,20 +344,6 @@ export const projects: Project[] = [
 
   // ── Robotics ─────────────────────────────────────────────────────────────
   {
-    slug: "robocup",
-    category: "robotics",
-    title: "RoboCup",
-    hook: "TODO: one sentence on your role and what the robots had to do.",
-    description:
-      "TODO: 2–3 sentences on the stack you owned and how the team placed.",
-    stack: ["C++", "ROS", "TODO: sim", "TODO: hardware"],
-    metric: "TODO: placement or key result",
-    period: "TODO — 20XX",
-    problem: "TODO: problem statement.",
-    approach: "TODO: approach.",
-    result: "TODO: result.",
-  },
-  {
     slug: "donkeycar-xai-toolkit",
     category: "robotics",
     alsoIn: ["ai-ml"],
@@ -535,33 +509,10 @@ export const projects: Project[] = [
     approach: "Models load once in a FastAPI startup event and sit in app.state for the life of the process, so no request pays disk I/O for weights. The route validates content type and a 5MB size cap before an image ever reaches PyTorch, returning a clean 400 or 413 instead of failing deep inside inference. The predictor short-circuits: it only runs the second-stage damage-type classifier when the binary detector clears its threshold, so the common no-damage case costs one forward pass instead of two. Each model ships as a TorchScript artifact next to a JSON metadata file holding its threshold, input size, and label mapping, so a retrained model drops in as a config change, and the whole thing is Dockerized with API-level tests through FastAPI's TestClient.",
     result: "The service holds ~30-40ms CPU-only latency per request, and the short-circuit means the no-damage path, which is most real traffic, is cheaper than that number suggests. It's still a single-container deployment with no batching, model versioning, or monitoring, and I've called those gaps out directly in the README instead of glossing over them.",
   },
-  {
-    slug: "lexi-learn",
-    category: "swe",
-    alsoIn: ["ai-ml"],
-    title: "Lexi Learn",
-    hook: "TODO: one sentence on what it teaches and how the ML fits in.",
-    description: "TODO: 2–3 sentences on the stack and what shipped.",
-    stack: ["TypeScript", "TODO: model", "TODO: infra"],
-    period: "TODO — 20XX",
-    problem: "TODO: problem statement.",
-    approach: "TODO: approach.",
-    result: "TODO: result.",
-  },
 ];
 
-/**
- * Newest first.
- *
- * Placeholders sink to the bottom regardless of date — a "slot reserved" card
- * must never take one of the three visible spots while a real project sits
- * hidden behind the expander. Undated entries return 0 against each other,
- * which `Array.sort` (stable since ES2019) resolves as "keep file order".
- */
+/** Newest first, with undated projects at the end in file order. */
 function byRecency(a: Project, b: Project): number {
-  if (Boolean(a.placeholder) !== Boolean(b.placeholder)) {
-    return a.placeholder ? 1 : -1;
-  }
   if (a.date && b.date) return b.date.localeCompare(a.date);
   if (a.date) return -1;
   if (b.date) return 1;
@@ -573,7 +524,7 @@ export function projectsByCategory(category: Category): Project[] {
 }
 
 export function getProject(slug: string): Project | undefined {
-  return projects.find((p) => p.slug === slug && !p.placeholder);
+  return projects.find((p) => p.slug === slug);
 }
 
 export function categoryMeta(category: Category): CategoryMeta {

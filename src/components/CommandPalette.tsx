@@ -2,10 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { projects, categoryMeta } from "@/content/projects";
+import { CATEGORIES, projects, categoryMeta } from "@/content/projects";
 import { bio } from "@/content/bio";
+import { homeSections } from "@/content/navigation";
 import { toggleTheme } from "@/lib/theme";
-import { OPEN_CHAT_EVENT } from "./ChatWidget";
 
 /**
  * ⌘K / Ctrl+K palette: jump to a section, open a case study, grab the resume, or
@@ -39,24 +39,21 @@ export default function CommandPalette() {
   const goToSection = useCallback(
     (id: string) => {
       close();
-      document
-        .getElementById(id)
-        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      const section = document.getElementById(id);
+      if (!section) {
+        router.push(`/#${id}`);
+        return;
+      }
+      section.scrollIntoView();
       history.replaceState(null, "", `#${id}`);
     },
-    [close],
+    [close, router],
   );
 
   const commands: Command[] = useMemo(() => {
     const sections: Command[] = [
-      { id: "about", label: "About" },
-      { id: "skills", label: "Skills" },
-      { id: "projects", label: "Projects" },
-      { id: "ai-ml", label: "Projects · AI / ML" },
-      { id: "robotics", label: "Projects · Robotics" },
-      { id: "swe", label: "Projects · Software Engineering" },
-      { id: "publications", label: "Publications" },
-      { id: "contact", label: "Contact" },
+      ...homeSections,
+      ...CATEGORIES.map(({ id, label }) => ({ id, label: `Projects · ${label}` })),
     ].map((section) => ({
       id: `section-${section.id}`,
       label: section.label,
@@ -64,29 +61,18 @@ export default function CommandPalette() {
       run: () => goToSection(section.id),
     }));
 
-    const projectCommands: Command[] = projects
-      .filter((p) => !p.placeholder)
-      .map((project) => ({
-        id: `project-${project.slug}`,
-        label: project.title,
-        group: "Case studies",
-        hint: categoryMeta(project.category).label,
-        run: () => {
-          close();
-          router.push(`/projects/${project.slug}`);
-        },
-      }));
+    const projectCommands: Command[] = projects.map((project) => ({
+      id: `project-${project.slug}`,
+      label: project.title,
+      group: "Case studies",
+      hint: categoryMeta(project.category).label,
+      run: () => {
+        close();
+        router.push(`/projects/${project.slug}`);
+      },
+    }));
 
     const actions: Command[] = [
-      {
-        id: "chat",
-        label: "Ask the assistant a question",
-        group: "Actions",
-        run: () => {
-          close();
-          window.dispatchEvent(new Event(OPEN_CHAT_EVENT));
-        },
-      },
       {
         id: "resume",
         label: "Open resume (PDF)",
@@ -142,13 +128,18 @@ export default function CommandPalette() {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
+        if (e.repeat) return;
+        if (open) {
+          close();
+          return;
+        }
         restoreFocusTo.current = document.activeElement as HTMLElement | null;
-        setOpen((v) => !v);
+        setOpen(true);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [close, open]);
 
   // Focus into the palette when it opens, and hand focus back where it came
   // from when it closes.
@@ -157,7 +148,7 @@ export default function CommandPalette() {
       inputRef.current?.focus();
       return;
     }
-    restoreFocusTo.current?.focus();
+    restoreFocusTo.current?.focus({ preventScroll: true });
     restoreFocusTo.current = null;
   }, [open]);
 

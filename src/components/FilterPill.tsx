@@ -9,9 +9,6 @@ import { useSkillFilter } from "./SkillFilterProvider";
  * Only appears when a filter is active *and* the Skills section is off-screen —
  * i.e. exactly when the visitor can see filtered results but not the control that
  * filtered them. While the chips are in view it would be noise, so it hides.
- *
- * Bottom-*left* keeps it clear of the chat launcher in the opposite corner; the
- * two never negotiate for space, on any viewport.
  */
 export default function FilterPill() {
   const { active, selected, matchCount, clear } = useSkillFilter();
@@ -36,9 +33,6 @@ export default function FilterPill() {
       <a href="#skills" className="text-ink transition-colors hover:text-marker">
         <span className="text-marker">▸ </span>
         {matchCount} project{matchCount === 1 ? "" : "s"}
-        {/* At 375px the full label runs into the chat launcher opposite. The
-            count and the way back to the chips are what matter on a phone —
-            the skill tally and Clear both still live in the filter bar. */}
         <span className="hidden sm:inline">
           {" "}
           · {selected.length} skill{selected.length === 1 ? "" : "s"}

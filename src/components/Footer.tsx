@@ -9,9 +9,9 @@ export default function Footer() {
       aria-labelledby="contact-heading"
       className="scroll-mt-24 border-t border-ink/10"
     >
-      <div className="mx-auto w-full max-w-[1120px] px-6 py-16">
+      <div className="mx-auto w-full max-w-[1120px] px-6 pt-16 pb-28 sm:pb-36">
         <SectionHeader
-          index="06"
+          index="05"
           label="Contact"
           id="contact-heading"
           blurb="Working on something similar, curious about the research, or hiring? Reach out. I read everything that lands here."
@@ -23,14 +23,6 @@ export default function Footer() {
         >
           {bio.email}
           <MarkerUnderline className="-bottom-2" />
-        </a>
-
-        <a
-          href={`mailto:${bio.secondaryEmail}`}
-          className="group relative mt-2 block font-mono text-sm text-graphite transition-colors hover:text-ink w-fit"
-        >
-          {bio.secondaryEmail}
-          <MarkerUnderline />
         </a>
 
         <div className="mt-10 flex flex-wrap items-center justify-between gap-6 border-t border-ink/8 pt-6">

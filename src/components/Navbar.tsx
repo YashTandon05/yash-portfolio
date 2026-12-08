@@ -6,56 +6,39 @@ import MarkerUnderline from "./MarkerUnderline";
 import ResumeButton from "./ResumeButton";
 import ThemeToggle from "./ThemeToggle";
 import { bio } from "@/content/bio";
-
-// Order must match the page — the active-section logic below picks the
-// furthest-down intersecting entry, which only means "current" if this list is
-// in document order.
-const SECTIONS = [
-  { id: "about", label: "About" },
-  { id: "skills", label: "Skills" },
-  { id: "projects", label: "Projects" },
-  { id: "publications", label: "Publications" },
-  { id: "contact", label: "Contact" },
-];
+import { homeSections } from "@/content/navigation";
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
 
-  // Transparent over the hero, paper-backed once you start scrolling.
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    const sections = homeSections
+      .map(({ id }) => document.getElementById(id))
+      .filter((section): section is HTMLElement => section !== null)
+      .reverse();
 
-  // Active-section highlight: whichever section owns the middle of the viewport.
-  // Contact is a short footer, so near the bottom of the page it and Skills
-  // can both graze the detection band at once — track intersection state per
-  // section and prefer the one furthest down the page, not whichever entry
-  // happened to arrive first in the batch.
-  useEffect(() => {
-    const targets = SECTIONS.map((s) => document.getElementById(s.id)).filter(
-      (el): el is HTMLElement => el !== null,
-    );
+    const updateNav = () => {
+      const { scrollHeight, clientHeight } = document.documentElement;
+      const scrollTop = window.scrollY;
+      const atBottom = scrollTop > 0 && scrollHeight - clientHeight - scrollTop <= 2;
+      // A short footer may never reach the midpoint on tall screens.
+      const current = atBottom
+        ? sections[0]
+        : sections.find((section) => section.getBoundingClientRect().top <= clientHeight / 2);
 
-    const intersecting = new Map<string, boolean>();
+      setScrolled(scrollTop > 24);
+      setActive(current?.id ?? null);
+    };
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => intersecting.set(e.target.id, e.isIntersecting));
-        const visibleIds = SECTIONS.map((s) => s.id).filter((id) =>
-          intersecting.get(id),
-        );
-        if (visibleIds.length > 0) setActive(visibleIds[visibleIds.length - 1]);
-      },
-      { rootMargin: "-45% 0px -50% 0px", threshold: 0 },
-    );
-
-    targets.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+    updateNav();
+    window.addEventListener("scroll", updateNav, { passive: true });
+    window.addEventListener("resize", updateNav);
+    return () => {
+      window.removeEventListener("scroll", updateNav);
+      window.removeEventListener("resize", updateNav);
+    };
   }, []);
 
   // Close the mobile sheet on Escape.
@@ -89,7 +72,7 @@ export default function Navbar() {
         </Link>
 
         <ul className="hidden items-center gap-5 md:flex lg:gap-6">
-          {SECTIONS.map((section) => (
+          {homeSections.map((section) => (
             <li key={section.id}>
               <a
                 href={`#${section.id}`}
@@ -156,12 +139,15 @@ export default function Navbar() {
           id="mobile-nav"
           className="mx-auto flex w-full max-w-[1120px] flex-col gap-1 px-6 pb-5 md:hidden"
         >
-          {SECTIONS.map((section) => (
+          {homeSections.map((section) => (
             <li key={section.id}>
               <a
                 href={`#${section.id}`}
                 onClick={() => setOpen(false)}
-                className="block border-b border-ink/8 py-3 font-mono text-[13px] tracking-[0.1em] text-ink uppercase"
+                aria-current={active === section.id ? "true" : undefined}
+                className={`block border-b border-ink/8 py-3 font-mono text-[13px] tracking-[0.1em] uppercase ${
+                  active === section.id ? "text-ink" : "text-graphite"
+                }`}
               >
                 {section.label}
               </a>

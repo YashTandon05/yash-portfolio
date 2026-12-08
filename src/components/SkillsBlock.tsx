@@ -7,8 +7,6 @@ import { projects } from "@/content/projects";
 import { filterProjects, skillFacets } from "@/content/skills";
 import { useSkillFilter } from "./SkillFilterProvider";
 
-const REAL_PROJECTS = projects.filter((p) => !p.placeholder);
-
 /**
  * The flat, selectable skill cloud. Sits immediately above Projects on purpose:
  * the thing it filters is the next thing you scroll to, so the interaction needs
@@ -35,7 +33,7 @@ export default function SkillsBlock() {
     for (const facet of skillFacets) {
       if (facet.unbacked || selected.includes(facet.name)) continue;
       const wouldMatch = filterProjects(
-        REAL_PROJECTS,
+        projects,
         [...selected, facet.name],
         "all",
       );
