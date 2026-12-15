@@ -1,11 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import MarkerUnderline from "./MarkerUnderline";
 import ResumeButton from "./ResumeButton";
 import ThemeToggle from "./ThemeToggle";
-import { bio } from "@/content/bio";
 import { homeSections } from "@/content/navigation";
 
 export default function Navbar() {
@@ -59,32 +57,22 @@ export default function Navbar() {
     >
       <nav
         aria-label="Primary"
-        className="mx-auto flex h-16 w-full max-w-[1120px] items-center justify-between px-6"
+        className="mx-auto flex h-16 w-full max-w-[1120px] items-center justify-end gap-6 px-6"
       >
-        <Link
-          href="/"
-          className="group relative font-display text-sm font-semibold tracking-[-0.02em] text-ink"
-          aria-label={`${bio.name} — home`}
-        >
-          <span className="rounded-[2px] border border-ink/70 px-1.5 py-0.5 font-mono text-[12px]">
-            {bio.initials}
-          </span>
-        </Link>
-
-        <ul className="hidden items-center gap-5 md:flex lg:gap-6">
+        <ul className="hidden items-center gap-6 md:flex lg:gap-7">
           {homeSections.map((section) => (
             <li key={section.id}>
               <a
                 href={`#${section.id}`}
                 aria-current={active === section.id ? "true" : undefined}
-                className={`group relative font-mono text-[11px] tracking-[0.08em] uppercase transition-colors lg:text-[12px] ${
+                className={`group relative inline-block py-2 text-sm transition-colors ${
                   active === section.id
                     ? "text-ink"
                     : "text-graphite hover:text-ink"
                 }`}
               >
                 {section.label}
-                <MarkerUnderline active={active === section.id} />
+                <MarkerUnderline active={active === section.id} className="bottom-0.5" />
               </a>
             </li>
           ))}
@@ -107,7 +95,7 @@ export default function Navbar() {
             aria-expanded={open}
             aria-controls="mobile-nav"
             aria-label={open ? "Close menu" : "Open menu"}
-            className="flex h-9 w-9 items-center justify-center rounded-[3px] border border-ink/20"
+            className="flex h-11 w-11 items-center justify-center rounded-[3px] border border-ink/20"
           >
             <svg
               viewBox="0 0 20 20"
@@ -145,7 +133,7 @@ export default function Navbar() {
                 href={`#${section.id}`}
                 onClick={() => setOpen(false)}
                 aria-current={active === section.id ? "true" : undefined}
-                className={`block border-b border-ink/8 py-3 font-mono text-[13px] tracking-[0.1em] uppercase ${
+                className={`block border-b border-ink/10 py-3.5 text-base ${
                   active === section.id ? "text-ink" : "text-graphite"
                 }`}
               >

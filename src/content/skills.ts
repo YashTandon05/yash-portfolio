@@ -1,121 +1,64 @@
 /**
- * Skills — one flat, selectable list instead of the old Languages / ML & Perception
- * / Robotics / Systems & Tools grouping.
+ * The skill filter's data: which skills exist, how many projects back each, and
+ * how a selection narrows the project list.
  *
- * The grouping was decorative: it told a recruiter nothing the names didn't already
- * say, and it left the section a dead end at the bottom of the page. Flat and
- * selectable turns it into the control surface for the Projects section directly
- * below it — click PyTorch, see the PyTorch work.
- *
- * The list is *derived from what the projects actually use* (`Project.stack`), so a
- * chip can never point at zero projects by accident and there is exactly one place
- * to edit when a project's stack changes. `extraSkills` is the escape hatch for
- * things you'd defend in an interview but haven't shipped a project with yet; they
- * render greyed out and can't be selected, which is the honest presentation.
+ * Skills come from `Project.skills`, which is typed against the closed list in
+ * `skill-vocabulary.ts`. A chip can't point at zero projects (unused skills are
+ * dropped) and can't be duplicated by a spelling variant.
  */
 
 import { projects, type Project } from "./projects";
+import { FEATURED_SKILLS, SKILL_GROUPS, type Skill } from "./skill-vocabulary";
 
-/**
- * Skills with no project behind them yet. Keep this short — a wall of unselectable
- * chips reads as padding. The moment a project's `stack` names one, it graduates
- * to a real chip automatically and the entry here becomes redundant.
- */
-const extraSkills = ["Git"];
-
-/**
- * Lowercased stack-chip spelling → canonical skill name, for when a card wants to
- * say one thing and the skill list another. Without an entry here, "torch" and
- * "PyTorch" would be two chips for one skill.
- */
-const SKILL_ALIASES: Record<string, string> = {
-  torch: "PyTorch",
-  pytorch: "PyTorch",
-  ts: "TypeScript",
-  typescript: "TypeScript",
-  js: "JavaScript",
-  cpp: "C++",
-  "c++": "C++",
-  nextjs: "Next.js",
-  "next.js": "Next.js",
-  ros2: "ROS",
-  ros: "ROS",
-  opencv: "OpenCV",
-};
-
-/** How multiple selected skills combine. */
+/** How multiple selected skills combine. "any" is the default. */
 export type MatchMode = "all" | "any";
 
 export interface SkillFacet {
-  name: string;
-  /** Real projects using it. Zero only for `extraSkills` entries. */
+  name: Skill;
+  /** Projects listing it. Always at least 1. */
   count: number;
-  /** `extraSkills` entries — shown for breadth, but nothing to filter to. */
-  unbacked: boolean;
 }
 
-function canonical(raw: string): string | null {
-  const trimmed = raw.trim();
-  if (!trimmed) return null;
-  return SKILL_ALIASES[trimmed.toLowerCase()] ?? trimmed;
-}
-
-/** The canonical skills one project claims, deduped. */
-function projectSkills(project: Project): string[] {
-  const seen = new Set<string>();
-  for (const entry of project.stack) {
-    const name = canonical(entry);
-    if (name) seen.add(name);
+const counts = new Map<Skill, number>();
+for (const project of projects) {
+  for (const skill of new Set(project.skills)) {
+    counts.set(skill, (counts.get(skill) ?? 0) + 1);
   }
-  return [...seen];
 }
 
-/**
- * Every chip in the Skills section, most-used first then alphabetical.
- *
- * Frequency-first is the point: the skills backing the most work land at the top
- * left, where a recruiter's eye starts. Computed once at module load — the content
- * is static, so re-deriving it per render would be pure waste.
- */
-export const skillFacets: SkillFacet[] = (() => {
-  const counts = new Map<string, number>();
+const facet = (name: Skill): SkillFacet | null => {
+  const count = counts.get(name) ?? 0;
+  return count > 0 ? { name, count } : null;
+};
 
-  for (const project of projects) {
-    for (const name of projectSkills(project)) {
-      counts.set(name, (counts.get(name) ?? 0) + 1);
-    }
-  }
-
-  const backed: SkillFacet[] = [...counts].map(([name, count]) => ({
-    name,
-    count,
-    unbacked: false,
-  }));
-
-  const unbacked: SkillFacet[] = extraSkills
-    .map(canonical)
-    .filter((name): name is string => name !== null && !counts.has(name))
-    .map((name) => ({ name, count: 0, unbacked: true }));
-
-  backed.sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
-  unbacked.sort((a, b) => a.name.localeCompare(b.name));
-
-  return [...backed, ...unbacked];
-})();
-
-/** Chip names that can actually be selected — used to validate restored URLs. */
-export const selectableSkills: ReadonlySet<string> = new Set(
-  skillFacets.filter((f) => !f.unbacked).map((f) => f.name),
+/** The chips shown before "More skills" opens. */
+export const featuredFacets: SkillFacet[] = FEATURED_SKILLS.map(facet).filter(
+  (f): f is SkillFacet => f !== null,
 );
 
-function matchesSkills(
+/** Every skill in use, by group, most-used first within each group. */
+export const skillGroups: { label: string; facets: SkillFacet[] }[] = SKILL_GROUPS.map(
+  (group) => ({
+    label: group.label,
+    facets: group.skills
+      .map((name) => facet(name))
+      .filter((f): f is SkillFacet => f !== null)
+      .sort((a, b) => b.count - a.count),
+  }),
+).filter((group) => group.facets.length > 0);
+
+/** Every selectable skill, used to validate skills restored from the URL. */
+export const selectableSkills: ReadonlySet<string> = new Set(counts.keys());
+
+export const skillCount = selectableSkills.size;
+
+export function matchesSkills(
   project: Project,
   selected: readonly string[],
   mode: MatchMode,
 ): boolean {
   if (selected.length === 0) return true;
-
-  const owned = new Set(projectSkills(project));
+  const owned = new Set<string>(project.skills);
   return mode === "all"
     ? selected.every((skill) => owned.has(skill))
     : selected.some((skill) => owned.has(skill));

@@ -180,7 +180,7 @@ export default function ProjectGallery({
               aria-label={`Expand ${label}`}
               // Dimmed rather than hidden until hover: a hover-only control is
               // unreachable on touch, where expanding a screenshot matters most.
-              className="absolute top-2 right-2 rounded-[2px] border border-ink/15 bg-card/85 px-2 py-1 font-mono text-[10px] tracking-[0.14em] text-graphite uppercase opacity-60 backdrop-blur-[2px] transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+              className="absolute top-2 right-2 rounded-[2px] border border-ink/15 bg-card/85 px-2 py-1 font-mono text-[11px] tracking-[0.14em] text-graphite uppercase opacity-60 backdrop-blur-[2px] transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
             >
               Expand ⤢
             </button>
@@ -219,7 +219,7 @@ export default function ProjectGallery({
                   </li>
                 ))}
               </ul>
-              <span className="font-mono text-[11px] text-graphite/70 tabular-nums">
+              <span className="font-mono text-[11px] text-graphite tabular-nums">
                 {counter}
               </span>
             </div>
@@ -248,7 +248,7 @@ export default function ProjectGallery({
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={(e) => e.stopPropagation()}
-                className="rounded-[2px] border border-ink/20 bg-card px-2 py-1 font-mono text-[10px] tracking-[0.14em] text-graphite uppercase"
+                className="rounded-[2px] border border-ink/20 bg-card px-2 py-1 font-mono text-[11px] tracking-[0.14em] text-graphite uppercase"
               >
                 Open in new tab ↗
               </a>
@@ -260,7 +260,7 @@ export default function ProjectGallery({
               ref={closeRef}
               type="button"
               onClick={() => setZoomed(false)}
-              className="rounded-[2px] border border-ink/20 bg-card px-2 py-1 font-mono text-[10px] tracking-[0.14em] text-graphite uppercase"
+              className="rounded-[2px] border border-ink/20 bg-card px-2 py-1 font-mono text-[11px] tracking-[0.14em] text-graphite uppercase"
             >
               Close esc
             </button>
@@ -439,7 +439,7 @@ function EmbedLauncher({
         />
       )}
 
-      <span className="relative font-mono text-[10px] tracking-[0.18em] text-marker uppercase">
+      <span className="relative font-mono text-[11px] tracking-[0.18em] text-marker uppercase">
         Interactive demo
       </span>
       <span className="relative max-w-sm text-[13px] leading-relaxed text-graphite text-pretty">

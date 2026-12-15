@@ -2,98 +2,70 @@ import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import SectionHeader from "@/components/SectionHeader";
 import AboutBlock from "@/components/AboutBlock";
-import ProjectCategoryBlock from "@/components/ProjectCategoryBlock";
-import ProjectFilterBar from "@/components/ProjectFilterBar";
+import FeaturedWork from "@/components/FeaturedWork";
+import SkillFilter from "@/components/SkillFilter";
+import ProjectIndex from "@/components/ProjectIndex";
 import PublicationList from "@/components/PublicationList";
-import SkillsBlock from "@/components/SkillsBlock";
 import SkillFilterProvider from "@/components/SkillFilterProvider";
-import FilterPill from "@/components/FilterPill";
+import MobileActionBar from "@/components/MobileActionBar";
 import Footer from "@/components/Footer";
-import { CATEGORIES, projectsByCategory } from "@/content/projects";
 
 /**
- * Single-page portfolio: About → Skills → Projects (AI/ML, Robotics, SWE) →
- * Publications → Contact.
- *
- * Skills sits *above* Projects, which is the unconventional call on this page and
- * the one that makes the skill filter work: the chips and the grids they act on
- * are one scroll apart, so selecting a skill and seeing the result needs no
- * navigation. It also reads as a natural claim-then-proof order.
+ * Single-page portfolio, ordered for a visitor with thirty seconds:
+ * Hero (who, what, how to reach) → About (credentials) → Selected work (the
+ * four projects to start with) → All projects (every project, one row each,
+ * with the skill filter directly above the list it narrows) → Publications →
+ * Contact.
  */
 export default function Home() {
   return (
     <>
+      <a
+        href="#projects"
+        className="fixed top-3 left-3 z-50 -translate-y-24 rounded-[3px] bg-ink px-4 py-2.5 text-sm font-medium text-paper focus-visible:translate-y-0"
+      >
+        Skip to all projects
+      </a>
+
       <Navbar />
 
-      <SkillFilterProvider>
-        <main className="mx-auto w-full max-w-[1120px] px-6">
-          <Hero />
+      <main className="mx-auto w-full max-w-[1120px] px-6">
+        <Hero />
 
-          <section
-            id="about"
-            aria-labelledby="about-heading"
-            className="section-rhythm scroll-mt-24"
-          >
-            <SectionHeader index="01" label="About" id="about-heading" />
-            <AboutBlock />
-          </section>
+        <section id="about" aria-labelledby="about-heading" className="section-rhythm scroll-mt-24">
+          <SectionHeader label="About" id="about-heading" />
+          <AboutBlock />
+        </section>
 
-          <section
-            id="skills"
-            aria-labelledby="skills-heading"
-            className="section-rhythm scroll-mt-24"
-          >
-            <SectionHeader
-              index="02"
-              label="Skills"
-              id="skills-heading"
-              blurb="Select any combination of skills to filter the projects below."
-            />
-            <SkillsBlock />
-          </section>
+        <section id="work" aria-labelledby="work-heading" className="section-rhythm scroll-mt-24">
+          <SectionHeader label="Selected work" id="work-heading" />
+          <FeaturedWork />
+        </section>
 
+        <SkillFilterProvider>
           <section
             id="projects"
             aria-labelledby="projects-heading"
             className="section-rhythm scroll-mt-24"
           >
-            <SectionHeader
-              index="03"
-              label="Projects"
-              id="projects-heading"
-              blurb="Projects grouped across AI/ML, Robotics, and SWE."
-            />
-
-            <ProjectFilterBar />
-
-            {CATEGORIES.map((category) => (
-              <ProjectCategoryBlock
-                key={category.id}
-                category={category}
-                projects={projectsByCategory(category.id)}
-              />
-            ))}
+            <SectionHeader label="All projects" id="projects-heading" />
+            <SkillFilter />
+            <ProjectIndex />
           </section>
+        </SkillFilterProvider>
 
-          <section
-            id="publications"
-            aria-labelledby="publications-heading"
-            className="section-rhythm scroll-mt-24"
-          >
-            <SectionHeader
-              index="04"
-              label="Publications"
-              id="publications-heading"
-              blurb="Research on autonomous vehicles that can perceive, reason, and act safely around people, published mostly through IEEE ITSC so far. One more paper is on its way to ICRA."
-            />
-            <PublicationList />
-          </section>
-        </main>
-
-        <FilterPill />
-      </SkillFilterProvider>
+        <section
+          id="publications"
+          aria-labelledby="publications-heading"
+          className="section-rhythm scroll-mt-24"
+        >
+          <SectionHeader label="Publications" id="publications-heading" />
+          <PublicationList />
+        </section>
+      </main>
 
       <Footer />
+      <MobileActionBar />
     </>
   );
 }

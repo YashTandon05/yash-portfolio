@@ -1,10 +1,9 @@
-"use client";
-
-import { motion, useReducedMotion } from "framer-motion";
-import { riseIn, stagger, viewportOnce } from "@/lib/motion";
+import Link from "next/link";
 import { publications } from "@/content/publications";
 import { bio } from "@/content/bio";
+import { getProject } from "@/content/projects";
 import MarkerUnderline from "./MarkerUnderline";
+import { ArrowRightIcon, ExternalIcon } from "./Icons";
 
 /** Bolds the author's own name inside the author list. */
 function Authors({ authors }: { authors: string }) {
@@ -16,78 +15,85 @@ function Authors({ authors }: { authors: string }) {
       {parts.map((part, i) => (
         <span key={i}>
           {part}
-          {i < parts.length - 1 && (
-            <span className="font-medium text-ink">{bio.name}</span>
-          )}
+          {i < parts.length - 1 && <span className="font-medium text-ink">{bio.name}</span>}
         </span>
       ))}
     </>
   );
 }
 
+/**
+ * Every paper as a citation row: venue, year and status on the left where a
+ * reader scanning for "published" or "first author" finds them, then the title,
+ * authors and links. All five show; a research reader
+ * shouldn't have to expand anything to see a first-author paper.
+ */
 export default function PublicationList() {
-  const reduce = useReducedMotion();
-
   return (
-    <motion.ol
-      variants={stagger}
-      initial={reduce ? "visible" : "hidden"}
-      whileInView="visible"
-      viewport={viewportOnce}
-      className="mt-10 space-y-5"
-    >
-      {publications.map((pub, i) => (
-        <motion.li
-          key={pub.id}
-          variants={riseIn}
-          className="rounded-[3px] border border-ink/12 bg-card p-6"
-        >
-          <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-            <p className="font-mono text-[11px] tracking-[0.14em] text-graphite uppercase">
-              <span className="text-marker">
-                [{String(i + 1).padStart(2, "0")}]
-              </span>
-              <span className="mx-2 text-grid">·</span>
-              {pub.venue} {pub.year}
-            </p>
-            {pub.status && (
-              <span className="rounded-[2px] border border-ink/12 px-2 py-0.5 font-mono text-[10px] tracking-wide text-graphite uppercase">
-                {pub.status}
-              </span>
-            )}
-          </div>
+    <ol className="mt-10 border-t border-ink/12">
+      {publications.map((pub) => {
+        const firstAuthor = pub.authors.trim().startsWith(bio.name);
+        const related = pub.project ? getProject(pub.project) : undefined;
 
-          <h3 className="mt-3 font-display text-lg leading-snug font-medium tracking-[-0.02em] text-ink">
-            {pub.title}
-          </h3>
+        return (
+          <li
+            key={pub.id}
+            className="grid gap-x-10 gap-y-3 border-b border-ink/12 py-8 md:grid-cols-[10rem_minmax(0,1fr)]"
+          >
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 md:flex-col md:items-start">
+              <p className="font-mono text-[13px] text-ink">
+                {pub.venue} {pub.year}
+              </p>
+              {pub.status && <p className="text-[13px] text-graphite">{pub.status}</p>}
+              {firstAuthor && (
+                <p className="rounded-[3px] bg-marker/12 px-2 py-0.5 text-[12px] font-medium text-ink">
+                  First author
+                </p>
+              )}
+            </div>
 
-          <p className="mt-2 text-sm text-graphite">
-            <Authors authors={pub.authors} />
-          </p>
+            <div className="max-w-[36rem]">
+              <h3 className="font-display text-lg leading-snug font-medium tracking-[-0.015em] text-ink">
+                {pub.title}
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-graphite">
+                <Authors authors={pub.authors} />
+              </p>
 
-          <p className="mt-4 text-[15px] leading-relaxed text-ink/85">
-            {pub.plain}
-          </p>
-
-          {pub.links && pub.links.length > 0 && (
-            <ul className="mt-5 flex flex-wrap gap-5">
-              {pub.links.map((link) => (
-                <li key={link.label}>
-                  <a
-                    href={link.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group relative font-mono text-[12px] tracking-[0.1em] text-ink uppercase"
-                  >
-                    {link.label} ↗
-                    <MarkerUnderline />
-                  </a>
-                </li>
-              ))}
-            </ul>
-          )}
-        </motion.li>
-      ))}
-    </motion.ol>
+              {((pub.links && pub.links.length > 0) || related) && (
+                <ul className="mt-3 flex flex-wrap gap-x-6">
+                  {pub.links?.map((link) => (
+                    <li key={link.label}>
+                      <a
+                        href={link.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group relative inline-flex items-center gap-1.5 py-2.5 text-sm font-medium text-ink"
+                      >
+                        {link.label}
+                        <ExternalIcon className="h-3 w-3 text-graphite" />
+                        <MarkerUnderline className="bottom-1.5" />
+                      </a>
+                    </li>
+                  ))}
+                  {related && (
+                    <li>
+                      <Link
+                        href={`/projects/${related.slug}`}
+                        className="group relative inline-flex items-center gap-1.5 py-2.5 text-sm font-medium text-ink"
+                      >
+                        Related project
+                        <ArrowRightIcon className="h-3.5 w-3.5 text-graphite" />
+                        <MarkerUnderline className="bottom-1.5" />
+                      </Link>
+                    </li>
+                  )}
+                </ul>
+              )}
+            </div>
+          </li>
+        );
+      })}
+    </ol>
   );
 }

@@ -2,11 +2,12 @@ export const DEFAULT_THEME = "dark";
 
 const THEME_KEY = "theme";
 
-// The root layout renders dark by default, including when storage is unavailable.
+// The root layout renders dark by default. Before first paint this restores a
+// saved choice, or, on a first visit, follows the operating system's setting.
 export const themeInitScript = `try {
-  if (localStorage.getItem(${JSON.stringify(THEME_KEY)}) === "light") {
-    document.documentElement.dataset.theme = "light";
-  }
+  var saved = localStorage.getItem(${JSON.stringify(THEME_KEY)});
+  var light = saved ? saved === "light" : matchMedia("(prefers-color-scheme: light)").matches;
+  if (light) document.documentElement.dataset.theme = "light";
 } catch {}`;
 
 export function toggleTheme() {

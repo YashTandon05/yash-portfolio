@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Space_Grotesk, Inter, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import { siteMeta } from "@/content/bio";
-import GridBackground from "@/components/GridBackground";
 import CommandPalette from "@/components/CommandPalette";
 import { DEFAULT_THEME, themeInitScript } from "@/lib/theme";
 
@@ -12,8 +11,9 @@ const display = Space_Grotesk({
   variable: "--font-space-grotesk",
 });
 
+// Greek too: Inter is the display face's fallback for "π0.5".
 const body = Inter({
-  subsets: ["latin"],
+  subsets: ["latin", "greek"],
   variable: "--font-inter",
 });
 
@@ -56,7 +56,6 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="min-h-screen antialiased">
-        <GridBackground />
         {children}
         <CommandPalette />
       </body>

@@ -39,7 +39,7 @@ export const bio = {
     },
     {
       logo: "/images/affiliations/triton-ai.png",
-      org: "TritonAI Racing",
+      org: "Triton Autonomous Systems",
       role: "Robotics Engineer, JeepBot Project",
     },
   ],
@@ -63,8 +63,8 @@ export const bio = {
 
 /** Used for <title>, OG tags, and the generated OG image. */
 export const siteMeta = {
-  title: `${bio.name} | AI/ML, Robotics, Software`,
+  title: `${bio.name} | Machine learning for autonomous vehicles & robots`,
   description:
-    "Machine learning and perception research, robotics, and software engineering projects by Yash Tandon.",
+    "Yash Tandon builds machine learning for autonomous vehicles and robots: driving research at UC San Diego, robotics, and software people use.",
   url: "https://yashtandon.dev",
 } as const;

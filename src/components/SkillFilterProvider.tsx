@@ -16,13 +16,9 @@ import {
 } from "@/content/skills";
 
 /**
- * One selection, shared by the Skills chips (which set it), the Projects grids
- * (which honour it), and the floating status pill (which reports it).
- *
- * It lives in context rather than in the Skills section because the filter's whole
- * value is that it acts on something *else* on the page. Provider wraps the page
- * body; `page.tsx` stays a server component because the sections are passed
- * through as children rather than rendered by the provider.
+ * One selection, shared by the skill filter (which sets it) and the project list
+ * (which honours it). Provider wraps the page body; `page.tsx` stays a server
+ * component because the sections are passed through as children.
  */
 
 interface SkillFilterValue {
@@ -44,7 +40,7 @@ interface SkillFilterValue {
 
 const SkillFilterContext = createContext<SkillFilterValue | null>(null);
 
-/** Query keys. `?skills=PyTorch,ROS&match=any` — a filter view is a shareable URL. */
+/** Query keys. `?skills=PyTorch,ROS%202&match=all`: a filter view is a shareable URL. */
 const SKILLS_PARAM = "skills";
 const MATCH_PARAM = "match";
 
@@ -59,7 +55,7 @@ interface FilterState {
   hydrated: boolean;
 }
 
-const INITIAL: FilterState = { selected: [], mode: "all", hydrated: false };
+const INITIAL: FilterState = { selected: [], mode: "any", hydrated: false };
 
 export default function SkillFilterProvider({
   children,
@@ -84,7 +80,7 @@ export default function SkillFilterProvider({
         .split(",")
         .map((s) => s.trim())
         .filter((s) => selectableSkills.has(s)),
-      mode: params.get(MATCH_PARAM) === "any" ? "any" : "all",
+      mode: params.get(MATCH_PARAM) === "all" ? "all" : "any",
       hydrated: true,
     });
   }, []);
@@ -101,8 +97,8 @@ export default function SkillFilterProvider({
     } else {
       params.delete(SKILLS_PARAM);
     }
-    if (selected.length > 0 && mode === "any") {
-      params.set(MATCH_PARAM, "any");
+    if (selected.length > 1 && mode === "all") {
+      params.set(MATCH_PARAM, "all");
     } else {
       params.delete(MATCH_PARAM);
     }
@@ -116,16 +112,20 @@ export default function SkillFilterProvider({
   }, [hydrated, selected, mode]);
 
   const toggle = useCallback((skill: string) => {
-    setState((current) => ({
-      ...current,
-      selected: current.selected.includes(skill)
+    setState((current) => {
+      const selected = current.selected.includes(skill)
         ? current.selected.filter((s) => s !== skill)
-        : [...current.selected, skill],
-    }));
+        : [...current.selected, skill];
+      // The any/all switch only shows with two or more skills picked. Dropping
+      // below that resets it, so a hidden "all" can't narrow the next pick.
+      return { ...current, selected, mode: selected.length > 1 ? current.mode : "any" };
+    });
   }, []);
 
+  // Clearing also resets the match mode, so the next pick starts from the
+  // default instead of a mode the visitor can no longer see.
   const clear = useCallback(
-    () => setState((current) => ({ ...current, selected: [] })),
+    () => setState((current) => ({ ...current, selected: [], mode: "any" })),
     [],
   );
 

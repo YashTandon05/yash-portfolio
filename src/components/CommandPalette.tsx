@@ -198,10 +198,10 @@ export default function CommandPalette() {
             }}
             placeholder="Jump to a section, project, or action…"
             aria-label="Search commands"
-            className="w-full bg-transparent py-3.5 font-mono text-[13px] text-ink placeholder:text-graphite/60 focus:outline-none"
+            className="w-full bg-transparent py-3.5 font-mono text-[13px] text-ink placeholder:text-graphite focus:outline-none"
           />
-          <kbd className="shrink-0 rounded-[2px] border border-ink/20 px-1.5 py-0.5 font-mono text-[10px] text-graphite">
-            ESC
+          <kbd className="shrink-0 rounded-[2px] border border-ink/20 px-1.5 py-0.5 font-mono text-[11px] text-graphite">
+            Esc
           </kbd>
         </div>
 
@@ -217,7 +217,7 @@ export default function CommandPalette() {
             return (
               <li key={command.id}>
                 {showGroup && (
-                  <p className="px-4 pt-3 pb-1 font-mono text-[10px] tracking-[0.18em] text-graphite/70 uppercase">
+                  <p className="px-4 pt-3 pb-1 font-mono text-[11px] tracking-[0.12em] text-graphite uppercase">
                     {command.group}
                   </p>
                 )}
@@ -231,7 +231,7 @@ export default function CommandPalette() {
                 >
                   <span className="truncate">{command.label}</span>
                   {command.hint && (
-                    <span className="shrink-0 font-mono text-[10px] text-graphite/70 uppercase">
+                    <span className="shrink-0 text-[12px] text-graphite">
                       {command.hint}
                     </span>
                   )}
@@ -243,7 +243,7 @@ export default function CommandPalette() {
 
         <p
           aria-live="polite"
-          className="border-t border-ink/10 px-4 py-2 font-mono text-[10px] text-graphite/70"
+          className="border-t border-ink/10 px-4 py-2 font-mono text-[11px] text-graphite"
         >
           {copied ? "Email copied to clipboard" : "↑↓ to move · ↵ to select"}
         </p>

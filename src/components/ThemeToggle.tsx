@@ -7,7 +7,7 @@ export default function ThemeToggle() {
     <button
       type="button"
       onClick={toggleTheme}
-      className="flex h-9 w-9 items-center justify-center rounded-[3px] border border-ink/20 text-ink transition-colors hover:border-ink/45"
+      className="flex h-11 w-11 items-center md:h-9 md:w-9 justify-center rounded-[3px] border border-ink/20 text-ink transition-colors hover:border-ink/45"
     >
       {/* Shown while light — clicking goes dark. */}
       <svg

@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { projects, getProject, categoryMeta } from "@/content/projects";
+import { projects, getProject, categoryMeta, projectContext } from "@/content/projects";
+import { publications } from "@/content/publications";
 import { siteMeta } from "@/content/bio";
 import ResumeButton from "@/components/ResumeButton";
 import MarkerUnderline from "@/components/MarkerUnderline";
 import ProjectGallery from "@/components/ProjectGallery";
 import LinkKindIcon from "@/components/LinkKindIcon";
 import Footer from "@/components/Footer";
+import { ArrowRightIcon, ExternalIcon } from "@/components/Icons";
 
 type Params = Promise<{ slug: string }>;
 
@@ -41,6 +43,8 @@ export default async function ProjectPage({ params }: { params: Params }) {
     (p) => p.category === project.category && p.slug !== slug,
   );
 
+  const papers = publications.filter((pub) => pub.project === slug);
+
   const sections = [
     { label: "Problem", body: project.problem },
     { label: "Approach", body: project.approach },
@@ -52,21 +56,17 @@ export default async function ProjectPage({ params }: { params: Params }) {
       <main className="mx-auto w-full max-w-[760px] px-6 pt-16 pb-24">
         <Link
           href={`/#${category.id}`}
-          className="group relative font-mono text-[11px] tracking-[0.14em] text-graphite uppercase transition-colors hover:text-ink"
+          className="group relative inline-flex items-center gap-2 py-2 text-sm text-graphite transition-colors hover:text-ink"
         >
-          ← Back to {category.label}
-          <MarkerUnderline />
+          <ArrowRightIcon className="h-3.5 w-3.5 rotate-180" />
+          Back to {category.label}
+          <MarkerUnderline className="bottom-1" />
         </Link>
 
         <header className="mt-10">
-          <p className="font-mono text-xs tracking-[0.18em] text-graphite uppercase">
-            <span className="text-marker">{category.label}</span>
-            {project.period && (
-              <>
-                <span className="mx-2 text-grid">/</span>
-                <span className="text-graphite/70">{project.period}</span>
-              </>
-            )}
+          <p className="font-mono text-[13px] leading-relaxed text-graphite">
+            {projectContext(project)}
+            {project.period && <> · {project.period}</>}
           </p>
 
           <h1 className="mt-4 font-display text-[clamp(2rem,5vw,3rem)] leading-[1.08] font-medium tracking-[-0.035em] text-ink text-balance">
@@ -77,10 +77,17 @@ export default async function ProjectPage({ params }: { params: Params }) {
             {project.hook}
           </p>
 
+          <p className="mt-4 text-[15px] leading-relaxed text-graphite">
+            <span className="font-medium text-ink">My part: </span>
+            {project.role}
+          </p>
+
           {project.metric && (
-            <p className="mt-6 inline-block rounded-[3px] border border-ink/12 bg-card px-4 py-2 font-mono text-sm text-ink">
-              <span className="text-marker">▸ </span>
-              {project.metric}
+            <p className="mt-6 flex items-baseline gap-3 rounded-[3px] border border-ink/12 bg-card px-4 py-3 text-[15px] leading-relaxed text-ink">
+              <span className="shrink-0 font-mono text-[12px] text-marker">
+                {project.ongoing ? "Status" : "Result"}
+              </span>
+              <span>{project.metric}</span>
             </p>
           )}
 
@@ -98,7 +105,7 @@ export default async function ProjectPage({ params }: { params: Params }) {
         <div className="mt-12 space-y-10">
           {sections.map((section) => (
             <section key={section.label}>
-              <h2 className="font-mono text-[11px] tracking-[0.18em] text-marker uppercase">
+              <h2 className="font-display text-lg font-medium tracking-[-0.015em] text-ink">
                 {section.label}
               </h2>
               <p className="mt-3 text-[15px] leading-relaxed text-ink/85">
@@ -109,14 +116,14 @@ export default async function ProjectPage({ params }: { params: Params }) {
         </div>
 
         <div className="mt-12 border-t border-ink/10 pt-8">
-          <h2 className="font-mono text-[11px] tracking-[0.18em] text-graphite uppercase">
-            Stack
+          <h2 className="font-display text-lg font-medium tracking-[-0.015em] text-ink">
+            Tools and libraries
           </h2>
           <ul className="mt-3 flex flex-wrap gap-1.5">
             {project.stack.map((tech) => (
               <li
                 key={tech}
-                className="rounded-[2px] border border-ink/12 px-2 py-1 font-mono text-[11px] tracking-wide text-graphite uppercase"
+                className="rounded-[2px] border border-ink/12 px-2 py-1 font-mono text-[12px] text-graphite"
               >
                 {tech}
               </li>
@@ -131,15 +138,35 @@ export default async function ProjectPage({ params }: { params: Params }) {
                     href={link.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group relative inline-flex items-center gap-2 font-mono text-[12px] tracking-[0.1em] text-ink uppercase"
+                    className="group relative inline-flex items-center gap-2 py-2 text-sm font-medium text-ink"
                   >
                     <LinkKindIcon kind={link.kind} className="h-4 w-4 text-marker" />
-                    {link.label} ↗
-                    <MarkerUnderline />
+                    {link.label}
+                    <ExternalIcon className="h-3 w-3 text-graphite" />
+                    <MarkerUnderline className="bottom-1" />
                   </a>
                 </li>
               ))}
             </ul>
+          )}
+
+          {papers.length > 0 && (
+            <div className="mt-10">
+              <h2 className="font-display text-lg font-medium tracking-[-0.015em] text-ink">
+                Paper
+              </h2>
+              <ul className="mt-3 space-y-3">
+                {papers.map((pub) => (
+                  <li key={pub.id} className="text-[15px] leading-relaxed text-ink">
+                    {pub.title}{" "}
+                    <span className="text-graphite">
+                      · {pub.venue} {pub.year}
+                      {pub.status && <>, {pub.status.toLowerCase()}</>}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
         </div>
 
@@ -148,7 +175,7 @@ export default async function ProjectPage({ params }: { params: Params }) {
             aria-label={`More ${category.label} projects`}
             className="mt-16 border-t border-ink/10 pt-8"
           >
-            <h2 className="font-mono text-[11px] tracking-[0.18em] text-graphite uppercase">
+            <h2 className="font-display text-lg font-medium tracking-[-0.015em] text-ink">
               More in {category.label}
             </h2>
             <ul className="mt-4 space-y-2">
@@ -171,10 +198,10 @@ export default async function ProjectPage({ params }: { params: Params }) {
           <ResumeButton size="sm" />
           <Link
             href="/#projects"
-            className="group relative font-mono text-[12px] tracking-[0.1em] text-graphite uppercase transition-colors hover:text-ink"
+            className="group relative py-2 text-sm text-graphite transition-colors hover:text-ink"
           >
             All projects
-            <MarkerUnderline />
+            <MarkerUnderline className="bottom-1" />
           </Link>
         </div>
       </main>

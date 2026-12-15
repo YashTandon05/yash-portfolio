@@ -11,7 +11,7 @@ export default function ResumeButton({
   className?: string;
   size?: "sm" | "md";
 }) {
-  const pad = size === "sm" ? "px-3.5 py-1.5 text-[13px]" : "px-5 py-2.5 text-sm";
+  const pad = size === "sm" ? "min-h-9 px-3.5 text-[13px]" : "min-h-11 px-5 text-sm";
 
   return (
     <a
