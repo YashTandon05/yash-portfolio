@@ -44,7 +44,7 @@ export const bio = {
     },
   ],
   email: "ytandon@ucsd.edu",
-  resume: "/resume.pdf",
+  resume: "/Yash_Tandon_Resume.pdf",
   photo: "/images/headshot.jpeg",
   links: [
     { label: "GitHub", href: "https://github.com/YashTandon05", handle: "@YashTandon05" },
